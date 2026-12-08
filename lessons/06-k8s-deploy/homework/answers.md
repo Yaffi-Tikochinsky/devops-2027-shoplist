@@ -1,7 +1,8 @@
 
 1. docker-backend נוצר אוטומטית לפי שם התיקייה, אבל בקוברנטיס כותבים את השם של האימג' בתוך קבצים אחרים ולכן חשוב לדעת אותו
 never:מונע מקוברנטיס לנסות להוריד את האימג' מהאינטרנט אלא מורה לו לחפש את זה במחשב
-2.הפקודה: kubectl get secret postgres-secret -n shoplist -o jsonpath="
+בלי never: כשהתג הוא לא latest, ברירת המחדל היא IfNotPresent - אם האימג' כבר במחשב משתמשים בו, ואם הוא חסר קוברנטיס מנסה להוריד אותו מ-Docker Hub. שם אין אימג' בשם shoplist-backend, ולכן ה-pod נתקע ב-ErrImagePull / ImagePullBackOff. (עם תג latest ברירת המחדל היא Always, והוא היה מנסה להוריד כל פעם ונכשל גם כשהאימג' במחשב.) never מבטיח שתמיד משתמשים באימג' המקומי, ואם הוא חסר מקבלים שגיאה ברורה: ErrImageNeverPull
+2.הפקודה: kubectl get secret postgres-secret -n shoplist -o jsonpath="{.data.POSTGRES_PASSWORD}"
 התוצאה: c2hvcHBhc3M= 
 פיענוח בפקודה: [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("c2hvcHBhc3M="))
 התוצאה: shoppass
