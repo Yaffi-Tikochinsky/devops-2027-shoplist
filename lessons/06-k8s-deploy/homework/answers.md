@@ -23,3 +23,12 @@ get endpoint מראה none בendpoint של backend כי הסלקטור לא מצ
 
 7. 13 פעמים
 בשביל namespace בשם אחר נצטרך לשנות את כולם - עוד 13 פעמים
+
+בונוס ד12 - livenessProbe:
+עם readiness בלבד: כש-backend נתקע (רץ אבל לא עונה), בדיקת ה-readiness נכשלת וה-pod יוצא מה-endpoints, כך שה-Service מפסיק לשלוח אליו בקשות. אבל אף אחד לא מפעיל אותו מחדש, אז הוא נשאר תקוע עד שמישהו יתערב ידנית.
+עם liveness: אחרי 3 כישלונות ברצף (failureThreshold) ה-kubelet מפעיל מחדש את ה-container, ה-backend עולה תקין, עובר readiness וחוזר לקבל בקשות לבד.
+אסור ש-liveness יבדוק את postgres: אם postgres נופל לדקה, כל ה-backends ייכשלו ב-liveness ויופעלו מחדש שוב ושוב, למרות שהם עצמם תקינים - וזה רק מעמיס על המערכת בדיוק כשהיא חלשה. liveness בודק רק שהתהליך עצמו חי; readiness יכול לבדוק תלויות. לכן /health של backend מחזיר ok בלי לפנות למסד.
+
+בונוס ד11 - frontend מ-multi-stage:
+כששיניתי את ה-image ל-shoplist-frontend:multi והרצתי apply, ה-Deployment עשה rolling update: יצר ReplicaSet חדש ו-pod חדש (ContainerCreating), ורק אחרי שה-pod החדש היה Running, ה-pod הישן עבר ל-Terminating ונמחק. ב-rollout history רואים עכשיו revision 2. בתחתית הדף מופיעה השורה Build: <תאריך>, שמגיעה מ-build.js בשלב המטבח.
+האם הייתה שנייה שהאפליקציה לא עבדה? כמעט לא - ה-pod הישן המשיך לשרת עד שהחדש עלה. אבל בקשה אחת שנשלחה בדיוק ברגע ההחלפה קיבלה תשובה ריקה: ל-frontend אין readinessProbe, אז Kubernetes מחשיב את ה-pod החדש כמוכן מיד כשה-container עולה, ומוחק את הישן לפני שכל הרשת התעדכנה. readinessProbe ל-frontend היה מקטין את החלון הזה.

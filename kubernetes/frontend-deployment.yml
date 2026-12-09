@@ -26,7 +26,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: shoplist-frontend:local
+          image: shoplist-frontend:multi    # bonus 11: the multi-stage image (build.js adds the Build line)
           imagePullPolicy: Never
           ports:
             - containerPort: 80

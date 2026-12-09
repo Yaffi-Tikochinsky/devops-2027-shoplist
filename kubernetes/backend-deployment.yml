@@ -47,3 +47,10 @@ spec:
               port: 5000
             initialDelaySeconds: 5
             periodSeconds: 10
+          livenessProbe:               # bonus 12: restart the container if the process is stuck
+            httpGet:
+              path: /health            # checks only the process itself, not postgres
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
